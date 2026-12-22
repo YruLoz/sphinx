@@ -28,6 +28,9 @@ div.document {
 div.documentwrapper {
     float: left;
     width: 100%;
+    {%- if theme_stickysidebar|tobool and theme_rightsidebar|tobool %}
+    min-width: min-content;
+    {%- endif %}
 }
 
 div.bodywrapper {
@@ -72,16 +75,16 @@ div.related a {
 div.sphinxsidebar {
     {%- if theme_stickysidebar|tobool %}
     top: 30px;
-    bottom: 0;
-    margin: 0;
-    position: fixed;
+    position: sticky;
+    align-self: flex-start;
+    max-height: calc(100vh - 30px);
     overflow: auto;
-    height: auto;
     {%- endif %}
     {%- if theme_rightsidebar|tobool %}
     float: right;
     {%- if theme_stickysidebar|tobool %}
-    right: 0;
+    flex-shrink: 0;
+    margin-left: -{{ theme_sidebarwidth|todim }};
     {%- endif %}
     {%- endif %}
 }
