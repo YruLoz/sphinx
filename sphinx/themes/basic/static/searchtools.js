@@ -522,6 +522,7 @@ const Search = {
       let anchor = match[3];
       if (anchor === "") anchor = fullname;
       else if (anchor === "-") anchor = objNames[match[1]][1] + "-" + fullname;
+      else if (anchor.startsWith("\\")) anchor = anchor.slice(1);
 
       const descr = objName + _(", in ") + title;
 
@@ -533,7 +534,7 @@ const Search = {
       results.push([
         docNames[match[0]],
         fullname,
-        "#" + anchor,
+        anchor ? "#" + anchor : "",
         descr,
         score,
         filenames[match[0]],

@@ -109,6 +109,29 @@ describe("Basic html theme search", function () {
     });
   });
 
+  it("distinguishes compressed object anchors from literal anchors", function () {
+    Search.setIndex({
+      docnames: ["index"],
+      filenames: ["index.rst"],
+      titles: ["Index"],
+      objnames: [["dummy", "class", "class"]],
+      objects: {
+        pkg: ["", "-", "canonical", "\\", "\\-", "\\\\name"].map(
+          (anchor) => [0, 0, 1, anchor, "Display"],
+        ),
+      },
+    });
+    const hits = Search.performObjectSearch("display", ["display"]);
+    expect(hits.map((hit) => hit[2])).toEqual([
+      "#pkg.Display",
+      "#class-pkg.Display",
+      "#canonical",
+      "",
+      "#-",
+      "#\\name",
+    ]);
+  });
+
   describe("aggregation of search results", function () {
     it("should combine document title and document term matches", function () {
       eval(loadFixture("multiterm/searchindex.js"));

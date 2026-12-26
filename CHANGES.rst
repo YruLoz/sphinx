@@ -16,6 +16,9 @@ Features added
 Bugs fixed
 ----------
 
+* #10380: HTML search: Preserve object anchors when the display name differs
+  from the canonical name or the anchor is empty or a single hyphen.
+  Patch by YruLoz.
 * #14797: Add missing hyphen to CVE and CWE role formats.
   Patch by Hugo van Kemenade
 * #14822: LaTeX: duplicate destination warnings for wrapped long

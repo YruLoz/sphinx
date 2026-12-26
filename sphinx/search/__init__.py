@@ -370,14 +370,15 @@ class IndexBuilder:
         onames = self._objnames
         for domain in self._domains.sorted():
             sorted_objects = sorted(domain.get_objects())
-            for fullname, dispname, type, docname, anchor, prio in sorted_objects:
+            for _fullname, dispname, type, docname, anchor, prio in sorted_objects:
                 if docname not in fn2index:
                     continue
                 if prio < 0:
                     continue
-                fullname = html.escape(fullname)
                 dispname = html.escape(dispname)
                 prefix, _, name = dispname.rpartition('.')
+                if not prefix:
+                    name = dispname
                 plist = rv.setdefault(prefix, [])
                 try:
                     typeindex = otypes[domain.name, type]
@@ -394,9 +395,12 @@ class IndexBuilder:
                         )
                     else:
                         onames[typeindex] = (domain.name, type, type)
-                if anchor == fullname:
+                # Search.performObjectSearch reconstructs anchors from the display name.
+                if anchor in {'', '-'} or anchor.startswith('\\'):
+                    shortanchor = '\\' + anchor
+                elif anchor == dispname:
                     shortanchor = ''
-                elif anchor == type + '-' + fullname:
+                elif anchor == type + '-' + dispname:
                     shortanchor = '-'
                 else:
                     shortanchor = anchor

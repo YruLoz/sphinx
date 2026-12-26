@@ -181,6 +181,27 @@ def test_term_in_raw_directive(app: SphinxTestApp) -> None:
     assert not is_registered_term(searchindex, 'latex_keyword')
 
 
+@pytest.mark.parametrize(
+    ('anchor', 'shortanchor'),
+    [
+        ('canonical', 'canonical'),
+        ('class-canonical', 'class-canonical'),
+        ('pkg.Display', ''),
+        ('class-pkg.Display', '-'),
+        ('', '\\'),
+        ('-', '\\-'),
+        ('\\name', '\\\\name'),
+    ],
+)
+def test_object_anchors(anchor: str, shortanchor: str) -> None:
+    domain = DummyDomain(
+        'dummy', [('canonical', 'pkg.Display', 'class', 'doc', anchor, 1)]
+    )
+    env = DummyEnvironment('1.0', DummyDomainsContainer(dummy=domain))
+    index = IndexBuilder(env, 'en', {}, '')  # type: ignore[arg-type]
+    assert index.get_objects({'doc': 0}) == {'pkg': [(0, 0, 1, shortanchor, 'Display')]}
+
+
 def test_IndexBuilder():
     settings = frontend.get_default_settings(rst.Parser)
     parser = rst.Parser()
@@ -190,6 +211,7 @@ def test_IndexBuilder():
         [
             ('objname1', 'objdispname1', 'objtype1', 'docname1_1', '#anchor', 1),
             ('objname2', 'objdispname2', 'objtype2', 'docname1_2', '', -1),
+            ('objname3', '.hidden', 'objtype1', 'docname1_1', '.hidden', 1),
         ],
     )
     domain2 = DummyDomain(
@@ -248,6 +270,7 @@ def test_IndexBuilder():
         'objects': {
             '': [
                 (0, 0, 1, '#anchor', 'objdispname1'),
+                (0, 0, 1, '', '.hidden'),
                 (2, 1, 1, '#anchor', 'objdispname1'),
             ]
         },
