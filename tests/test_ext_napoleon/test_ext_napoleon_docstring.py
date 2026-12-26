@@ -1239,6 +1239,17 @@ Returns Style:
             actual = GoogleDocstring(docstring, test_config)
             assert str(actual) == expected
 
+    def test_custom_section_alias(self):
+        config = Config(
+            napoleon_custom_sections=[
+                ('Hardware Properties', 'params_style'),
+                ('HwProps', 'Hardware Properties'),
+            ]
+        )
+        docstring = 'HwProps:\n    color (str): Case color.'
+        actual = GoogleDocstring(docstring, config)
+        assert str(actual) == ':Hardware Properties: **color** (*str*) -- Case color.\n'
+
     def test_no_index(self):
         docstring = """
 Attributes:

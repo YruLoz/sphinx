@@ -31,6 +31,8 @@ Bugs fixed
 * #3705: LaTeX: Place figure reference anchors above images in
   topics and sidebars.
   Patch by akoroderdeniteenfeld-sudo
+* #12877: Napoleon: Use the original heading for aliases of custom sections.
+  Patch by YruLoz.
 
 Testing
 -------

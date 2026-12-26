@@ -823,11 +823,19 @@ class GoogleDocstring:
                             self._parse_custom_returns_style_section
                         )
                     else:
-                        # [0] is new section, [1] is the section to alias.
-                        # in the case of key mismatch, just handle as generic section.
-                        self._sections[entry[0].lower()] = self._sections.get(
-                            entry[1].lower(), self._parse_custom_generic_section
-                        )
+                        self._sections[entry[0].lower()] = self._section_alias(entry[1])
+
+    def _section_alias(self, original: str) -> Callable[[str], list[str]]:
+        parser = self._sections.get(original.lower())
+        if parser is None:
+            return self._parse_custom_generic_section
+        if parser in {
+            self._parse_custom_generic_section,
+            self._parse_custom_params_style_section,
+            self._parse_custom_returns_style_section,
+        }:
+            return lambda _: parser(original)
+        return parser
 
     def _parse(self) -> None:
         self._parsed_lines = self._consume_empty()
