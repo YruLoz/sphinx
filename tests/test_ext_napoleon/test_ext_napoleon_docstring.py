@@ -806,7 +806,7 @@ Example Function
         ]
         for docstring, expected in docstrings:
             actual = GoogleDocstring(docstring)
-            assert str(actual) == expected
+            assert actual.lines() == expected.split('\n')
 
     def test_kwargs_in_arguments(self):
         docstring = """Allows to create attributes binded to this device.
@@ -2082,12 +2082,16 @@ Raises
     If the dimensions couldn't be parsed,
     then a :class:`exc.InvalidDimensionsError` will be raised.
 
+    This also applies to empty dimensions.
+
 """,
                 """
 Example Function
 
 :raises exc.InvalidDimensionsError: If the dimensions couldn't be parsed,
     then a :class:`exc.InvalidDimensionsError` will be raised.
+
+    This also applies to empty dimensions.
 """,
             ),
             ################################
@@ -2173,7 +2177,7 @@ Example Function
             )
             app = mock.Mock()
             actual = NumpyDocstring(docstring, config, app, 'method')
-            assert str(actual) == expected
+            assert actual.lines() == expected.split('\n')
 
     def test_xrefs_in_return_type(self):
         docstring = """
