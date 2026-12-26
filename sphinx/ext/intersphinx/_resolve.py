@@ -86,9 +86,6 @@ def _resolve_reference_in_domain_by_target(
     node: pending_xref,
     contnode: TextElement,
 ) -> nodes.reference | None:
-    if domain_name == 'py':
-        target = target.removesuffix('()')
-
     for objtype in objtypes:
         if objtype not in inventory:
             # Continue if there's nothing of this kind in the inventory
@@ -244,13 +241,35 @@ def _resolve_reference(
         objtypes = domain.objtypes_for_role(typ) or ()
         if not objtypes:
             return None
-        return _resolve_reference_in_domain(
+        res = _resolve_reference_in_domain(
             inv_name,
             inventory,
             honor_disabled_refs,
             disabled_reftypes,
             domain,
             objtypes,
+            node,
+            contnode,
+        )
+        if (
+            res is not None
+            or domain_name != 'py'
+            or typ not in {'obj', 'class'}
+            or not node['reftarget'].endswith('()')
+        ):
+            return res
+
+        # An exact match in the current scope takes precedence over a bare name.
+        node = node.copy()
+        node['reftarget'] = node['reftarget'].removesuffix('()')
+        callables = {'function', 'method', 'classmethod', 'staticmethod', 'class'}
+        return _resolve_reference_in_domain(
+            inv_name,
+            inventory,
+            honor_disabled_refs,
+            disabled_reftypes,
+            domain,
+            (objtype for objtype in objtypes if objtype in callables),
             node,
             contnode,
         )

@@ -29,7 +29,8 @@ from sphinx.ext.intersphinx._load import (
     validate_intersphinx_mapping,
 )
 from sphinx.ext.intersphinx._resolve import missing_reference
-from sphinx.ext.intersphinx._shared import _IntersphinxProject
+from sphinx.ext.intersphinx._shared import InventoryAdapter, _IntersphinxProject
+from sphinx.testing import restructuredtext
 from sphinx.util.inventory import _Inventory, _InventoryItem
 
 from tests.test_util.intersphinx_data import (
@@ -193,11 +194,6 @@ def test_missing_reference(tmp_path, app):
     assert rn['reftitle'] == '(in foo v2.0)'
     assert rn[0].astext() == 'foo'
 
-    rn = reference_check(app, 'py', 'obj', 'module1.func()', 'module1.func()')
-    assert isinstance(rn, nodes.reference)
-    assert rn['refuri'] == 'https://docs.python.org/sub/foo.html#module1.func'
-    assert rn.astext() == 'module1.func()'
-
     # create unresolvable nodes and check None return value
     assert reference_check(app, 'py', 'foo', 'module1.func', 'foo') is None
     assert reference_check(app, 'py', 'func', 'foo', 'foo') is None
@@ -291,6 +287,75 @@ def test_missing_reference_pydomain(tmp_path, app):
     rn = missing_reference(app, app.env, node, contnode)
     assert isinstance(rn, nodes.reference)
     assert rn.astext() == 'Foo.bar'
+
+
+@pytest.mark.sphinx(
+    'dummy',
+    testroot='ext-intersphinx-role',
+    confoverrides={'intersphinx_disabled_reftypes': []},
+)
+def test_python_parentheses(app: SphinxTestApp) -> None:
+    def item(anchor: str) -> _InventoryItem:
+        return _InventoryItem(
+            project_name='test',
+            project_version='',
+            uri=f'index.html#{anchor}',
+            display_name='-',
+        )
+
+    inventory = InventoryAdapter(app.env).main_inventory
+    inventory['py:function'] = {'len': item('len'), 'alias()': item('plain')}
+    inventory['py:method'] = {'str.strip': item('str.strip')}
+    inventory['py:class'] = {
+        'str': item('str'),
+        'alias': item('alias'),
+        'pkg.len()': item('scoped'),
+    }
+    inventory['py:module'] = {'literal()': item('module-literal'), 'pkg': item('pkg')}
+    inventory['py:data'] = {'value': item('value')}
+    inventory['std:term'] = {'len()': item('term-len')}
+
+    doc = restructuredtext.parse(
+        app,
+        """\
+.. default-role:: py:obj
+
+:py:obj:`len()` :py:obj:`str.strip()` :py:obj:`str()`
+`len()` `str.strip()` `str()`
+:py:class:`str()` :py:obj:`trim <str.strip()>`
+:py:obj:`alias()` :py:mod:`literal()` :any:`len()`
+
+.. py:currentmodule:: pkg
+
+:py:obj:`len()`
+
+.. default-role::
+""",
+    )
+    links = []
+    for node in doc.findall(addnodes.pending_xref):
+        target = node['reftarget']
+        content = node[0]
+        assert isinstance(content, nodes.TextElement)
+        ref = missing_reference(app, app.env, node, content)
+        assert node['reftarget'] == target
+        assert isinstance(ref, nodes.reference), node.astext()
+        links.append((ref['refuri'], ref.astext()))
+    assert links == [
+        ('index.html#len', 'len()'),
+        ('index.html#str.strip', 'str.strip()'),
+        ('index.html#str', 'str()'),
+    ] * 2 + [
+        ('index.html#str', 'str()'),
+        ('index.html#str.strip', 'trim'),
+        ('index.html#plain', 'alias()'),
+        ('index.html#module-literal', 'literal()'),
+        ('index.html#term-len', 'len()'),
+        ('index.html#scoped', 'len()'),
+    ]
+
+    for role, target in [('mod', 'pkg()'), ('data', 'value()'), ('obj', 'value()')]:
+        assert reference_check(app, 'py', role, target, target) is None
 
 
 @pytest.mark.sphinx('html', testroot='root')
