@@ -14,7 +14,7 @@ from sphinx.ext.autodoc._dynamic._type_comments import (
 )
 from sphinx.ext.autodoc._names import py_ext_sig_re
 from sphinx.ext.autodoc._property_types import _AssignStatementProperties
-from sphinx.ext.autodoc._shared import LOGGER
+from sphinx.ext.autodoc._shared import LOGGER, _dispatch_name
 from sphinx.locale import __
 from sphinx.pycode import ModuleAnalyzer
 from sphinx.util import inspect
@@ -49,6 +49,7 @@ def _format_signatures(
     props: _ItemProperties,
     args: str | None = None,
     retann: str | None = '',
+    dispatch_name: str | None = None,
     **kwargs: Any,
 ) -> list[_FormattedSignature]:
     """Format the signature (arguments and return annotation) of the object.
@@ -117,7 +118,7 @@ def _format_signatures(
     if result := events.emit_firstresult(
         'autodoc-process-signature',
         props.obj_type,
-        props.full_name,
+        dispatch_name or props.full_name,
         props._obj,
         options,
         signatures[0][0] if signatures else None,  # args
@@ -189,6 +190,7 @@ def _format_signatures(
                     parent=None,
                     options=options,
                     props=dispatch_props,
+                    dispatch_name=_dispatch_name(func, props.full_name),
                 )
         if overloaded:
             actual = inspect.signature(
@@ -301,6 +303,7 @@ def _format_signatures(
                     parent=parent,
                     options=options,
                     props=dispatch_props,
+                    dispatch_name=_dispatch_name(func, props.full_name),
                 )
         if overloaded:
             from sphinx.ext.autodoc._property_types import _FunctionDefProperties

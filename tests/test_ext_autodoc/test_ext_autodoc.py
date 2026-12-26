@@ -2573,6 +2573,32 @@ def test_singledispatchmethod() -> None:
     ]
 
 
+@pytest.mark.parametrize(
+    ('obj_type', 'name'),
+    [
+        ('function', 'target.singledispatch.func'),
+        ('method', 'target.singledispatchmethod.Foo.meth'),
+        ('method', 'target.singledispatchmethod_classmethod.Foo.class_meth'),
+    ],
+)
+def test_singledispatch_signature_names(obj_type: _AutodocObjType, name: str) -> None:
+    names: list[str] = []
+    events = FakeEvents()
+    events.connect(
+        'autodoc-process-signature', lambda app, what, name, *args: names.append(name)
+    )
+    do_autodoc(obj_type, name, events=events)
+
+    prefix, _, base = name.rpartition('.')
+    assert names == [
+        name,
+        f'{prefix}._{base}_int',
+        f'{prefix}._{base}_int',
+        f'{prefix}._{base}_str',
+        f'{prefix}._{base}_dict',
+    ]
+
+
 def test_singledispatchmethod_automethod() -> None:
     actual = do_autodoc('method', 'target.singledispatchmethod.Foo.meth')
     assert actual == [

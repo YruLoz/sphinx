@@ -31,6 +31,8 @@ Bugs fixed
 * #3705: LaTeX: Place figure reference anchors above images in
   topics and sidebars.
   Patch by akoroderdeniteenfeld-sudo
+* #10529: autodoc: Pass the fully qualified names of registered single-dispatch
+  implementations to the ``autodoc-process-signature`` event.
 
 Testing
 -------

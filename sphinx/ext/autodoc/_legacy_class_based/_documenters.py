@@ -29,7 +29,7 @@ from sphinx.ext.autodoc._legacy_class_based._sentinels import (
     SUPPRESS,
     UNINITIALIZED_ATTR,
 )
-from sphinx.ext.autodoc._shared import LOGGER
+from sphinx.ext.autodoc._shared import LOGGER, _dispatch_name
 from sphinx.ext.autodoc.importer import (  # type: ignore[attr-defined]
     get_class_members,
     import_module,
@@ -1332,6 +1332,7 @@ class FunctionDocumenter(DocstringSignatureMixin, ModuleLevelDocumenter):  # typ
                     dispatchfunc = self.annotate_to_first_argument(func, typ)
                     if dispatchfunc:
                         documenter = FunctionDocumenter(self.directive, '')
+                        documenter.fullname = _dispatch_name(func, self.fullname)
                         documenter.object = dispatchfunc
                         documenter.objpath = ['']
                         sigs.append(documenter.format_signature())
@@ -2297,6 +2298,7 @@ class MethodDocumenter(DocstringSignatureMixin, ClassLevelDocumenter):  # type: 
                     dispatchmeth = self.annotate_to_first_argument(func, typ)
                     if dispatchmeth:
                         documenter = MethodDocumenter(self.directive, '')
+                        documenter.fullname = _dispatch_name(func, self.fullname)
                         documenter.parent = self.parent
                         documenter.object = dispatchmeth
                         documenter.objpath = ['']

@@ -153,6 +153,14 @@ class _AutodocAttrGetter:
         raise AttributeError(msg)
 
 
+def _dispatch_name(func: Callable[..., Any], fallback: str) -> str:
+    module = safe_getattr(func, '__module__', None)
+    qualname = safe_getattr(func, '__qualname__', None)
+    if module and qualname:
+        return f'{module}.{qualname}'
+    return fallback
+
+
 def _get_render_mode(
     typehints_format: Literal['fully-qualified', 'short'],
     /,
