@@ -16,6 +16,8 @@ Features added
 Bugs fixed
 ----------
 
+* #10575: Intersphinx: Resolve Python object and class references
+  with trailing parentheses.
 * #14797: Add missing hyphen to CVE and CWE role formats.
   Patch by Hugo van Kemenade
 * #14822: LaTeX: duplicate destination warnings for wrapped long

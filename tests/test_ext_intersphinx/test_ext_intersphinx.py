@@ -193,6 +193,11 @@ def test_missing_reference(tmp_path, app):
     assert rn['reftitle'] == '(in foo v2.0)'
     assert rn[0].astext() == 'foo'
 
+    rn = reference_check(app, 'py', 'obj', 'module1.func()', 'module1.func()')
+    assert isinstance(rn, nodes.reference)
+    assert rn['refuri'] == 'https://docs.python.org/sub/foo.html#module1.func'
+    assert rn.astext() == 'module1.func()'
+
     # create unresolvable nodes and check None return value
     assert reference_check(app, 'py', 'foo', 'module1.func', 'foo') is None
     assert reference_check(app, 'py', 'func', 'foo', 'foo') is None

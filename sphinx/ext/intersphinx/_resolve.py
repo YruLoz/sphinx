@@ -86,6 +86,9 @@ def _resolve_reference_in_domain_by_target(
     node: pending_xref,
     contnode: TextElement,
 ) -> nodes.reference | None:
+    if domain_name == 'py':
+        target = target.removesuffix('()')
+
     for objtype in objtypes:
         if objtype not in inventory:
             # Continue if there's nothing of this kind in the inventory
