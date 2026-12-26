@@ -31,6 +31,9 @@ Bugs fixed
 * #3705: LaTeX: Place figure reference anchors above images in
   topics and sidebars.
   Patch by akoroderdeniteenfeld-sudo
+* #10371: Texinfo: Keep section titles containing indexed roles
+  such as ``:pep:`` on one line.
+  Patch by YruLoz
 
 Testing
 -------

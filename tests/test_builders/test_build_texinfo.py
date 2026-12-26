@@ -44,6 +44,19 @@ def test_texinfo(app: SphinxTestApp) -> None:
         raise AssertionError(msg) from exc
 
 
+@pytest.mark.sphinx('texinfo', testroot='basic', srcdir='texinfo-title')
+def test_texinfo_index_in_title(app: SphinxTestApp) -> None:
+    (app.srcdir / 'index.rst').write_text(
+        'Title\n=====\n\n:pep:`3118` compatibility\n-------------------------\n',
+        encoding='utf8',
+    )
+    app.build()
+
+    output = (app.outdir / 'projectnamenotset.texi').read_text(encoding='utf8')
+    assert "@chapter `PEP 3118' compatibility\n" in output
+    assert output.count('@geindex Python Enhancement Proposals; PEP 3118\n') == 1
+
+
 @pytest.mark.sphinx('texinfo', testroot='markup-rubric')
 def test_texinfo_rubric(app: SphinxTestApp) -> None:
     app.build()

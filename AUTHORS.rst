@@ -124,6 +124,7 @@ Contributors
 * Victor Wheeler -- documentation improvements
 * Vince Salvino -- JavaScript search improvements
 * Will Maier -- directory HTML builder
+* YruLoz -- Texinfo section titles
 * Zac Hatfield-Dodds -- doctest reporting improvements, intersphinx performance
 
 Former maintainers

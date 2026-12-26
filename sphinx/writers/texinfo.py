@@ -661,7 +661,11 @@ class TexinfoTranslator(SphinxTranslator):
             self.body.append('\n%s ' % heading)
 
     def depart_title(self, node: Element) -> None:
-        self.body.append('\n\n')
+        self.body.append('\n')
+        for child in node:
+            if isinstance(child, addnodes.index):
+                self._write_index_entries(child)
+        self.body.append('\n')
 
     def visit_rubric(self, node: Element) -> None:
         if len(node) == 1 and node.astext() in {'Footnotes', _('Footnotes')}:
@@ -1349,11 +1353,17 @@ class TexinfoTranslator(SphinxTranslator):
         self.body.append('}')
 
     def visit_index(self, node: Element) -> None:
+        if isinstance(node.parent, nodes.title):
+            # Emit line commands after the complete heading in depart_title.
+            return
         # terminate the line but don't prevent paragraph breaks
         if isinstance(node.parent, nodes.paragraph):
             self.ensure_eol()
         else:
             self.body.append('\n')
+        self._write_index_entries(node)
+
+    def _write_index_entries(self, node: Element) -> None:
         for _entry_type, value, _target_id, _main, _category_key in node['entries']:
             text = self.escape_menu(value)
             self.body.append('@geindex %s\n' % text)
